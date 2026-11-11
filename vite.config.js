@@ -20,6 +20,7 @@ export default defineConfig({
         ]
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,png,svg,ico}'], // 缓存网页骨架
         runtimeCaching: [
           {
