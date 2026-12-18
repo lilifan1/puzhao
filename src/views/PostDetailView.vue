@@ -1013,7 +1013,9 @@ const scrollToKeyword = () => {
     }
   })
 
-  if (firstSpan) {
+   console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
+   
+   if (firstSpan) {
     hasScrolled.value = true
     firstSpan.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
@@ -1060,7 +1062,6 @@ const loadPost = async (tid) => {
   setTimeout(() => {
     scrollToKeyword()
   }, 1000)
-  console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
 })
 
     // ===== 上下篇：直接用后端返回的 prev_tid / next_tid =====
