@@ -953,7 +953,6 @@ const scrollToKeyword = () => {
   const container = document.querySelector('.content')
   if (!container) return
 
-  // 候选词：完整词 + 拆成 2 字词
   const candidates = [rawKw]
   if (rawKw.length > 2) {
     for (let i = 0; i < rawKw.length - 1; i++) {
@@ -962,15 +961,13 @@ const scrollToKeyword = () => {
   }
 
   let firstSpan = null
-
-  // 收集所有文本节点（避免遍历时 DOM 变动影响遍历）
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   const textNodes = []
   let node
   while ((node = walker.nextNode())) {
+    if (['SCRIPT', 'STYLE'].includes(node.parentNode?.tagName)) continue
     textNodes.push(node)
   }
-console.log('textNodes count=', textNodes.length)
 
   textNodes.forEach((textNode) => {
     let text = textNode.nodeValue
@@ -985,12 +982,11 @@ console.log('textNodes count=', textNodes.length)
 
       const frag = document.createDocumentFragment()
       let last = 0
+
       while (idx !== -1) {
-        // 前面普通文本
         if (idx > last) {
           frag.appendChild(document.createTextNode(text.slice(last, idx)))
         }
-        // 高亮匹配
         const matchText = text.slice(idx, idx + kw.length)
         const span = document.createElement('span')
         span.className = 'keyword-highlight'
@@ -1000,11 +996,8 @@ console.log('textNodes count=', textNodes.length)
         span.style.borderRadius = '2px'
         span.textContent = matchText
         frag.appendChild(span)
-
-        console.log('firstSpan=', firstSpan)
         if (!firstSpan) firstSpan = span
         changed = true
-
         last = idx + kw.length
         idx = text.toLowerCase().indexOf(lowerKw, last)
       }
@@ -1012,10 +1005,10 @@ console.log('textNodes count=', textNodes.length)
       if (last < text.length) {
         frag.appendChild(document.createTextNode(text.slice(last)))
       }
-      break // 用第一个命中的候选词即可，避免重复处理
+      break
     }
 
-    if (changed) {
+    if (changed && textNode.parentNode) {
       textNode.parentNode.replaceChild(frag, textNode)
     }
   })
@@ -1055,15 +1048,19 @@ const loadPost = async (tid) => {
 
     // ===== 先提取音频列表 =====
     nextTick(() => {
-      setTimeout(() => {
-        extractAudioList()
-        waitForAudioList()
-        extractVideoList()
-        bindLinkHandler()
-        setupMediaObserver()
-        scrollToKeyword()
-      }, 300)
-    })
+  setTimeout(() => {
+    extractAudioList()
+    waitForAudioList()
+    extractVideoList()
+    bindLinkHandler()
+    setupMediaObserver()
+    scrollToKeyword()
+  }, 300)
+
+  setTimeout(() => {
+    scrollToKeyword()
+  }, 800)
+})
 
     // ===== 上下篇：直接用后端返回的 prev_tid / next_tid =====
 if (post.value) {
