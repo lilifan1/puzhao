@@ -1057,6 +1057,7 @@ const loadPost = async (tid) => {
     scrollToKeyword()
   }, 300)
 
+  console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
   setTimeout(() => {
     scrollToKeyword()
   }, 800)
