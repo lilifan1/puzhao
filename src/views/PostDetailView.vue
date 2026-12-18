@@ -940,39 +940,39 @@ const setupMediaObserver = () => {
 }
 
 const scrollToKeyword = () => {
-  const kw = route.query.keyword
-  console.log('scrollToKeyword called, kw=', kw)
-  if (!kw) return
-
+  const rawKw = route.query.keyword || ''
+  if (!rawKw) return
   const container = document.querySelector('.content')
-  console.log('container=', container, 'textLen=', container?.textContent?.length)
   if (!container) return
 
-  const text = container.textContent || ''
-  console.log('includes kw?', text.includes(kw))
-  console.log('text sample=', text.slice(0, 200))
+  const candidates = [rawKw]
+  if (rawKw.length > 2) {
+    for (let i = 0; i < rawKw.length - 1; i++) {
+      candidates.push(rawKw.slice(i, i + 2))
+    }
+  }
 
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   let node
   while ((node = walker.nextNode())) {
-    const idx = node.nodeValue.indexOf(kw)
-    if (idx !== -1) {
-      console.log('FOUND in node:', node.nodeValue.slice(Math.max(0, idx - 20), idx + kw.length + 20))
-      const range = document.createRange()
-      range.setStart(node, idx)
-      range.setEnd(node, idx + kw.length)
-      const span = document.createElement('span')
-      span.className = 'keyword-highlight'
-      try {
-        range.surroundContents(span)
-        span.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      } catch (e) {
-        console.warn('highlight error', e)
+    for (const kw of candidates) {
+      const idx = node.nodeValue.indexOf(kw)
+      if (idx !== -1) {
+        const range = document.createRange()
+        range.setStart(node, idx)
+        range.setEnd(node, idx + kw.length)
+        const span = document.createElement('span')
+        span.className = 'keyword-highlight'
+        try {
+          range.surroundContents(span)
+          span.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        } catch (e) {
+          console.warn('highlight error', e)
+        }
+        return
       }
-      return
     }
   }
-  console.log('not found in any text node')
 }
 
 const loadPost = async (tid) => {
