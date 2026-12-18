@@ -940,27 +940,39 @@ const setupMediaObserver = () => {
 }
 
 const scrollToKeyword = () => {
-  console.log('scrollToKeyword called, kw=', route.query.keyword)
   const kw = route.query.keyword
+  console.log('scrollToKeyword called, kw=', kw)
   if (!kw) return
+
   const container = document.querySelector('.content')
+  console.log('container=', container, 'textLen=', container?.textContent?.length)
   if (!container) return
+
+  const text = container.textContent || ''
+  console.log('includes kw?', text.includes(kw))
+  console.log('text sample=', text.slice(0, 200))
 
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   let node
   while ((node = walker.nextNode())) {
     const idx = node.nodeValue.indexOf(kw)
     if (idx !== -1) {
+      console.log('FOUND in node:', node.nodeValue.slice(Math.max(0, idx - 20), idx + kw.length + 20))
       const range = document.createRange()
       range.setStart(node, idx)
       range.setEnd(node, idx + kw.length)
       const span = document.createElement('span')
       span.className = 'keyword-highlight'
-      range.surroundContents(span)
-      span.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      try {
+        range.surroundContents(span)
+        span.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } catch (e) {
+        console.warn('highlight error', e)
+      }
       return
     }
   }
+  console.log('not found in any text node')
 }
 
 const loadPost = async (tid) => {
