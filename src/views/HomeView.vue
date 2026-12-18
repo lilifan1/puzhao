@@ -49,11 +49,11 @@
     
     <!-- 搜索结果 -->
     <div v-if="searchResults.length > 0" class="search-results">
-      <h2>📋 搜索结果（{{ searchResults.length }} 条，第 {{ currentPage }} / {{ totalPages }} 页）</h2>
+      <h2>📋 搜索结果（{{ totalResults }} 条，第 {{ currentPage }} / {{ totalPages }} 页）</h2>
       <ul>
         <li v-for="post in searchResults" :key="post.tid">
           <router-link :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}`" @click="saveSearchState">
-            {{ post.subject }}
+            <span v-html="highlightKeyword(post.subject)"></span>
           </router-link>
           <span class="author"> - {{ post.author }}</span>
           <span class="meta">{{ formatTime(post.dateline) }}</span>
@@ -105,6 +105,19 @@ const API_BASE = 'https://www.dadaozjzhitojian.cloud/sina/ff/safe_api.php'
 const formatTime = (timestamp) => {
   const date = new Date(timestamp * 1000)
   return date.toLocaleDateString() + ' ' + date.toLocaleTimeString()
+}
+
+const highlightKeyword = (text) => {
+  const kw = keyword.value.trim()
+  if (!kw) return text
+  const words = kw.split(/\s+/).filter(Boolean)
+  let result = text
+  words.forEach(w => {
+    const safeW = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const reg = new RegExp(safeW, 'gi')
+    result = result.replace(reg, match => `<mark style="background:#ffe58a;color:#7a5d2e;padding:0 2px;border-radius:2px;">${match}</mark>`)
+  })
+  return result
 }
 
 // ===== 输入时触发搜索建议 =====

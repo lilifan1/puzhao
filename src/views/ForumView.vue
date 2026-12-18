@@ -612,8 +612,14 @@ const loadForum = async () => {
       hasMore.value = rawData.length >= perPage
       
       pageNumbers.value = []
-      for (let i = 1; i <= 6; i++) {
-        pageNumbers.value.push(i)
+      const start = Math.max(1, page.value - 2)
+      let end = page.value + 3
+
+      if (!hasMore.value) {
+         end = page.value
+      }
+         for (let i = start; i <= end; i++) {
+         pageNumbers.value.push(i)
       }
       
       if (posts.value.length === 0 && page.value > 1) {
