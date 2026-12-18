@@ -970,48 +970,51 @@ const scrollToKeyword = () => {
   }
 
   textNodes.forEach((textNode) => {
-    let text = textNode.nodeValue
-    let changed = false
+  const text = textNode.nodeValue
+  if (!text) return
 
-    for (const kw of candidates) {
-      if (!kw) continue
-      const lowerText = text.toLowerCase()
-      const lowerKw = kw.toLowerCase()
-      let idx = lowerText.indexOf(lowerKw)
-      if (idx === -1) continue
+  let changed = false
+  let frag = null
 
-      frag = document.createDocumentFragment() //
-      let last = 0
+  for (const kw of candidates) {
+    if (!kw) continue
+    const lowerKw = kw.toLowerCase()
+    let idx = text.toLowerCase().indexOf(lowerKw)
+    if (idx === -1) continue
 
-      while (idx !== -1) {
-        if (idx > last) {
-          frag.appendChild(document.createTextNode(text.slice(last, idx)))
-        }
-        const matchText = text.slice(idx, idx + kw.length)
-        const span = document.createElement('span')
-        span.className = 'keyword-highlight'
-        span.style.background = '#ffe58a'
-        span.style.color = '#7a5d2e'
-        span.style.padding = '0 2px'
-        span.style.borderRadius = '2px'
-        span.textContent = matchText
-        frag.appendChild(span)
-        if (!firstSpan) firstSpan = span
-        changed = true
-        last = idx + kw.length
-        idx = text.toLowerCase().indexOf(lowerKw, last)
+    frag = document.createDocumentFragment() // 👈 在这里赋值
+    let last = 0
+
+    while (idx !== -1) {
+      if (idx > last) {
+        frag.appendChild(document.createTextNode(text.slice(last, idx)))
       }
+      const matchText = text.slice(idx, idx + kw.length)
+      const span = document.createElement('span')
+      span.className = 'keyword-highlight'
+      span.style.background = '#ffe58a'
+      span.style.color = '#7a5d2e'
+      span.style.padding = '0 2px'
+      span.style.borderRadius = '2px'
+      span.textContent = matchText
+      frag.appendChild(span)
 
-      if (last < text.length) {
-        frag.appendChild(document.createTextNode(text.slice(last)))
-      }
-      break
+      if (!firstSpan) firstSpan = span
+      changed = true
+      last = idx + kw.length
+      idx = text.toLowerCase().indexOf(lowerKw, last)
     }
 
-    if (changed && textNode.parentNode) {
-      textNode.parentNode.replaceChild(frag, textNode)
+    if (last < text.length) {
+      frag.appendChild(document.createTextNode(text.slice(last)))
     }
-  })
+    break
+  }
+
+  if (changed && frag && textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode)
+  }
+})
    
    if (firstSpan) {
     hasScrolled.value = true
