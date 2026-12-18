@@ -990,7 +990,7 @@ if (post.value && post.value.fid) {
 
   while (hasMore && !found) {
     try {
-      const listRes = await fetch(`${baseUrl}?action=list&fid=${fid}&limit=${limit}&page=${page}`)
+      const res = await fetch(`${baseUrl}?action=thread&tid=${tid}`)
       const listData = await listRes.json()
 
       if (listData.code === 0 && listData.data && listData.data.length > 0) {

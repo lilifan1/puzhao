@@ -49,7 +49,7 @@
     
     <!-- 搜索结果 -->
     <div v-if="searchResults.length > 0" class="search-results">
-      <h2>📋 搜索结果（{{ searchResults.length }} 条）</h2>
+      <h2>📋 搜索结果（{{ searchResults.length }} 条，第 {{ currentPage }} / {{ totalPages }} 页）</h2>
       <ul>
         <li v-for="post in searchResults" :key="post.tid">
           <router-link :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}`" @click="saveSearchState">
@@ -74,7 +74,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AccordionMenu from '../components/AccordionMenu.vue'
 
@@ -142,7 +142,7 @@ const selectSuggestion = (item) => {
   doSearch()
 }
 
-const doSearch = async () => {
+const doSearch = async (saveHistory = true) => {
   suggestions.value = []
   const kw = keyword.value.trim()
   if (!kw) {
@@ -151,11 +151,14 @@ const doSearch = async () => {
     return
   }
   
-  let history = JSON.parse(localStorage.getItem('searchHistory') || '[]')
-  history = history.filter(item => item !== kw)
-  history.unshift(kw)
-  if (history.length > 20) history = history.slice(0, 20)
-  localStorage.setItem('searchHistory', JSON.stringify(history))
+  // 👇 只有 saveHistory 为 true 时才存历史
+  if (saveHistory) {
+    let history = JSON.parse(localStorage.getItem('searchHistory') || '[]')
+    history = history.filter(item => item !== kw)
+    history.unshift(kw)
+    if (history.length > 20) history = history.slice(0, 20)
+    localStorage.setItem('searchHistory', JSON.stringify(history))
+  }
   
   try {
     const res = await fetch(`${API_BASE}?action=search&keyword=${encodeURIComponent(kw)}&page=${currentPage.value}`)
@@ -179,7 +182,7 @@ const doSearch = async () => {
 const goToPage = (page) => {
   if (page < 1 || page > totalPages.value) return
   currentPage.value = page
-  doSearch()
+  doSearch(false)   // 翻页不写历史
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -187,6 +190,8 @@ const saveSearchState = () => {
   sessionStorage.setItem('searchKeyword', keyword.value)
   sessionStorage.setItem('searchResults', JSON.stringify(searchResults.value))
   sessionStorage.setItem('currentPage', String(currentPage.value))
+  // 👇 新增这一行
+  sessionStorage.setItem('totalPages', String(totalPages.value))
 }
 
 const clearSearch = () => {
@@ -199,6 +204,8 @@ const clearSearch = () => {
   sessionStorage.removeItem('searchKeyword')
   sessionStorage.removeItem('searchResults')
   sessionStorage.removeItem('currentPage')
+  // 👇 新增
+  sessionStorage.removeItem('totalPages')
   router.replace('/')
 }
 
@@ -206,10 +213,14 @@ const restoreSearchState = () => {
   const savedKeyword = sessionStorage.getItem('searchKeyword')
   const savedResults = sessionStorage.getItem('searchResults')
   const savedPage = sessionStorage.getItem('currentPage')
+  // 👇 新增这一行：读取 totalPages
+  const savedTotalPages = sessionStorage.getItem('totalPages')
   
   if (route.query.from === 'search') {
     if (savedKeyword) keyword.value = savedKeyword
     if (savedPage) currentPage.value = parseInt(savedPage) || 1
+    // 👇 新增这一行：恢复 totalPages
+    if (savedTotalPages) totalPages.value = parseInt(savedTotalPages) || 0
     if (savedResults) {
       try {
         searchResults.value = JSON.parse(savedResults)
@@ -223,6 +234,8 @@ const restoreSearchState = () => {
       sessionStorage.removeItem('searchKeyword')
       sessionStorage.removeItem('searchResults')
       sessionStorage.removeItem('currentPage')
+      // 👇 顺手加上这行，清除时也清掉 totalPages
+      sessionStorage.removeItem('totalPages')
     }
   }
 }
@@ -230,16 +243,31 @@ const restoreSearchState = () => {
 onMounted(() => {
   const urlKeyword = route.query.keyword
   if (urlKeyword) {
-    keyword.value = decodeURIComponent(urlKeyword)
+    try {
+      keyword.value = decodeURIComponent(urlKeyword)
+    } catch {
+      keyword.value = urlKeyword
+    }
     currentPage.value = parseInt(route.query.page) || 1
     doSearch()
-    // ===== 如果有搜索关键词，清除手风琴保存的状态 =====
     sessionStorage.removeItem('accordion_open_item')
-    // ===== 清除结束 =====
   } else {
     restoreSearchState()
   }
 })
+
+// 👇 加在这里
+watch(
+  () => [route.query.keyword, route.query.page],
+  ([kw, p]) => {
+    if (!kw) return
+    const newPage = parseInt(p) || 1
+    if (kw === keyword.value && newPage === currentPage.value) return
+    keyword.value = kw
+    currentPage.value = newPage
+    doSearch(false)
+  }
+)
 </script>
 
 <style scoped>

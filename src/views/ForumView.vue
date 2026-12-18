@@ -1,12 +1,12 @@
 <template>
   <div class="container">
     <div class="forum-header">
-  <div class="forum-nav-links">
+    <div class="forum-nav-links">
     <router-link to="/" class="back">← 返回资料集首页</router-link>
     <button @click="goBack" class="back back-parent">
       ← 返回上一级
     </button>
-  </div>
+    </div>
   <div class="forum-title-row">
     <h1>{{ forumName }}</h1>
     <button @click="toggleSortOrder" class="sort-btn">
@@ -580,6 +580,8 @@ const loadForum = async () => {
   }
   fid.value = newFid
   
+  page.value = parseInt(route.params.page) || 1
+
   const savedSort = localStorage.getItem(`forum_sort_${fid.value}`)
   if (savedSort) {
     sortOrder.value = savedSort
@@ -643,51 +645,38 @@ const loadSubForums = async () => {
   }
 }
 
+const goToPageNum = (num) => {
+  if (num >= 1 && num !== page.value) {
+    router.push(`/forum/${fid.value}/p/${num}`)
+  }
+}
+
 const prevPage = () => {
   if (page.value > 1) {
-    page.value--
-    loadForum()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    router.push(`/forum/${fid.value}/p/${page.value - 1}`)
   }
 }
 
 const nextPage = () => {
   if (hasMore.value) {
-    page.value++
-    loadForum()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    router.push(`/forum/${fid.value}/p/${page.value + 1}`)
   }
 }
 
 const goToPage = () => {
-  if (jumpPage.value >= 1) {
-    page.value = jumpPage.value
-    loadForum()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-}
-
-const goToPageNum = (num) => {
+  const num = Number(jumpPage.value)
   if (num >= 1 && num !== page.value) {
-    page.value = num
-    loadForum()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    router.push(`/forum/${fid.value}/p/${num}`)
   }
 }
 
 watch(
-  () => route.params.fid,
-  (newFid) => {
-    if (newFid) {
-      page.value = 1
-      loadForum()
-    }
-  }
+  () => [route.params.fid, route.params.page],
+  () => {
+    loadForum()
+  },
+  { immediate: true }
 )
-
-onMounted(() => {
-  loadForum()
-})
 </script>
 
 <style scoped>

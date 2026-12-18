@@ -22,6 +22,12 @@ const router = createRouter({
       name: 'forum',
       component: ForumView
     },
+    // ===== 新增：带页码的版块路由 =====
+    {
+      path: '/forum/:fid/p/:page',
+      name: 'forumPage',
+      component: ForumView
+    },
     {
       path: '/fullsearch',
       name: 'fullsearch',
