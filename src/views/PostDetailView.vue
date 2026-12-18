@@ -12,15 +12,14 @@
     placeholder="关键词，空格隔开" 
     class="nav-search-input"
   />
-  <button @click="doNavSearch" class="nav-search-btn">🔍</button>
-  <!-- ===== 全文搜索按钮 ===== -->
   <router-link 
-    :to="`/fullsearch?q=${encodeURIComponent(searchKeyword)}`" 
-    class="nav-fullsearch-btn"
-    title="全文搜索"
-  >
-    📚
-  </router-link>
+  :to="`/fullsearch?q=${encodeURIComponent(searchKeyword)}`" 
+  class="nav-fullsearch-btn"
+  title="全文搜索"
+>
+  📚
+</router-link>
+<button @click="doNavSearch" class="nav-search-btn">🔍</button>
 </div>
     </div>
 

@@ -12,13 +12,13 @@
     ref="searchInput"
     autocomplete="off"
   />
-  <button @click="doSearch" class="search-btn">搜索</button>
   <router-link 
   :to="`/fullsearch?q=${encodeURIComponent(keyword)}`" 
   class="full-search-link"
 >
   📚全文
 </router-link>
+<button @click="doSearch" class="search-btn">搜索</button>
   <button v-if="searchResults.length > 0 || keyword" @click="clearSearch" class="clear-btn">× 清除</button>
 </div>
     
