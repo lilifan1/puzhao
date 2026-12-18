@@ -22,7 +22,12 @@
 
       <ul v-if="results.length > 0">
         <li v-for="item in results" :key="item.tid">
-          <router-link :to="`/post/${item.tid}`">
+          <router-link
+  :to="{
+    path: `/post/${item.tid}`,
+    query: { keyword: keyword, from: 'fullsearch' }
+  }"
+>
             <span v-html="item.subject"></span>
           </router-link>
           <div class="snippet" v-html="item.message"></div>

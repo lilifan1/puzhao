@@ -939,6 +939,29 @@ const setupMediaObserver = () => {
   })
 }
 
+const scrollToKeyword = () => {
+  const kw = route.query.keyword
+  if (!kw) return
+  const container = document.querySelector('.content')
+  if (!container) return
+
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+  let node
+  while ((node = walker.nextNode())) {
+    const idx = node.nodeValue.indexOf(kw)
+    if (idx !== -1) {
+      const range = document.createRange()
+      range.setStart(node, idx)
+      range.setEnd(node, idx + kw.length)
+      const span = document.createElement('span')
+      span.className = 'keyword-highlight'
+      range.surroundContents(span)
+      span.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+  }
+}
+
 const loadPost = async (tid) => {
   loading.value = true
   videoList.value = []
@@ -973,6 +996,7 @@ const loadPost = async (tid) => {
         extractVideoList()
         bindLinkHandler()
         setupMediaObserver()
+        scrollToKeyword()
       }, 300)
     })
 
@@ -1050,6 +1074,13 @@ onMounted(async () => {
   background-color: #fef9e7;
   min-height: 100vh;
   border-radius: 8px;
+}
+
+.keyword-highlight {
+  background: #ffe58a;
+  color: #7a5d2e;
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
 /* ===== 导航栏 ===== */
