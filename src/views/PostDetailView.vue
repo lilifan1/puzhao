@@ -940,6 +940,7 @@ const setupMediaObserver = () => {
 }
 
 const scrollToKeyword = () => {
+  console.log('scrollToKeyword called, kw=', route.query.keyword)
   const kw = route.query.keyword
   if (!kw) return
   const container = document.querySelector('.content')
