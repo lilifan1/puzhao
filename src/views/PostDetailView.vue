@@ -980,7 +980,7 @@ const scrollToKeyword = () => {
       let idx = lowerText.indexOf(lowerKw)
       if (idx === -1) continue
 
-      const frag = document.createDocumentFragment()
+      frag = document.createDocumentFragment() //
       let last = 0
 
       while (idx !== -1) {
@@ -1012,8 +1012,6 @@ const scrollToKeyword = () => {
       textNode.parentNode.replaceChild(frag, textNode)
     }
   })
-
-   console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
    
    if (firstSpan) {
     hasScrolled.value = true
