@@ -566,7 +566,11 @@ const toggleSortOrder = () => {
 
 // ===== 在 loadForum 前面添加 =====
 const goBack = () => {
-  window.history.back()
+  if (parentFid.value) {
+    router.push(`/forum/${parentFid.value}`)
+  } else {
+    router.push('/')
+  }
 }
 
 const loadForum = async () => {
@@ -614,20 +618,22 @@ const loadForum = async () => {
       
       totalPages.value = data.total_pages || Math.ceil((data.total || 0) / perPage)
 
-    pageNumbers.value = []
-    const start = Math.max(1, page.value - 2)
-    const end = Math.min(totalPages.value || page.value + 2, start + 5)
-    for (let i = start; i <= end; i++) pageNumbers.value.push(i)
+pageNumbers.value = []
+for (let i = 1; i <= totalPages.value; i++) {
+  pageNumbers.value.push(i)
+}
       
       if (posts.value.length === 0 && page.value > 1) {
-        page.value = 1
-        await loadForum()
-        return
-      }
-      
-      if (posts.value.length === 0) {
-        await loadSubForums()
-      }
+  const fallback = totalPages.value > 0 ? totalPages.value : 1
+  if (fallback !== page.value) {
+    router.push(`/forum/${fid.value}/p/${fallback}`)
+    return
+  }
+}
+
+if (posts.value.length === 0) {
+  await loadSubForums()
+}
     }
   } catch (error) {
     console.error('获取版块帖子失败:', error)
@@ -660,10 +666,10 @@ const prevPage = () => {
   }
 }
 
-const nextPage = () => {
-  if (hasMore.value) {
-    router.push(`/forum/${fid.value}/p/${page.value + 1}`)
-  }
+ const nextPage = () => {
+  if (totalPages.value > 0 && page.value >= totalPages.value) return
+  if (!hasMore.value) return
+  router.push(`/forum/${fid.value}/p/${page.value + 1}`)
 }
 
 const goToPage = () => {
