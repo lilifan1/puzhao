@@ -1057,10 +1057,10 @@ const loadPost = async (tid) => {
     scrollToKeyword()
   }, 300)
 
-  console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
   setTimeout(() => {
     scrollToKeyword()
-  }, 800)
+  }, 1000)
+  console.log('textNodes=', textNodes.length, 'firstSpan=', !!firstSpan)
 })
 
     // ===== 上下篇：直接用后端返回的 prev_tid / next_tid =====
