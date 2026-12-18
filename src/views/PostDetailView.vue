@@ -183,6 +183,7 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 const post = ref(null)
+const hasScrolled = ref(false)
 const loading = ref(true)
 
 const audioList = ref([])
@@ -940,11 +941,14 @@ const setupMediaObserver = () => {
 }
 
 const scrollToKeyword = () => {
-  const rawKw = route.query.keyword || ''
+  if (hasScrolled.value) return
+  const rawKw = route.query.keyword
   if (!rawKw) return
+
   const container = document.querySelector('.content')
   if (!container) return
 
+  // 候选词：完整词 + 拆成两字词（适配迅搜分词）
   const candidates = [rawKw]
   if (rawKw.length > 2) {
     for (let i = 0; i < rawKw.length - 1; i++) {
@@ -961,10 +965,17 @@ const scrollToKeyword = () => {
         const range = document.createRange()
         range.setStart(node, idx)
         range.setEnd(node, idx + kw.length)
+
         const span = document.createElement('span')
         span.className = 'keyword-highlight'
+        span.style.background = '#ffe58a'
+        span.style.color = '#7a5d2e'
+        span.style.padding = '0 2px'
+        span.style.borderRadius = '2px'
+
         try {
           range.surroundContents(span)
+          hasScrolled.value = true
           span.scrollIntoView({ behavior: 'smooth', block: 'center' })
         } catch (e) {
           console.warn('highlight error', e)
@@ -977,6 +988,7 @@ const scrollToKeyword = () => {
 
 const loadPost = async (tid) => {
   loading.value = true
+  hasScrolled.value = false
   videoList.value = []
   currentVideoIndex.value = -1
   currentVideoUrl.value = ''
@@ -1089,7 +1101,7 @@ onMounted(async () => {
   border-radius: 8px;
 }
 
-.keyword-highlight {
+:deep(.keyword-highlight) {
   background: #ffe58a;
   color: #7a5d2e;
   padding: 0 2px;
