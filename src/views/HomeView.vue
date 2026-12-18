@@ -4,7 +4,7 @@
     <div class="search-bar">
   <input 
     v-model="keyword" 
-    @keyup.enter="doSearch" 
+    @keyup.enter="goFullSearch" 
     @input="onSearchInput"
     @focus="onSearchFocus"
     placeholder="🔍 关键词空格隔开"
@@ -153,6 +153,12 @@ const selectSuggestion = (item) => {
   keyword.value = item
   suggestions.value = []
   doSearch()
+}
+
+const goFullSearch = () => {
+  const kw = keyword.value.trim()
+  if (!kw) return
+  router.push(`/fullsearch?q=${encodeURIComponent(kw)}`)
 }
 
 const doSearch = async (saveHistory = true) => {

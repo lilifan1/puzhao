@@ -8,7 +8,7 @@
       <div class="nav-search">
   <input 
     v-model="searchKeyword" 
-    @keyup.enter="doNavSearch" 
+    @keyup.enter="goFullSearch" 
     placeholder="关键词，空格隔开" 
     class="nav-search-input"
   />
@@ -230,6 +230,12 @@ const goBack = () => {
   const category = sessionStorage.getItem('activeCategory') || ''
   router.push(`/?category=${encodeURIComponent(category)}`)
   window.history.back()
+}
+
+const goFullSearch = () => {
+  const kw = searchKeyword.value.trim()
+  if (!kw) return
+  router.push(`/fullsearch?q=${encodeURIComponent(kw)}`)
 }
 
 // 导航栏搜索跳转
@@ -947,7 +953,7 @@ const scrollToKeyword = () => {
   const container = document.querySelector('.content')
   if (!container) return
 
-  // 候选词：完整词 + 拆成两字词（适配迅搜分词）
+  // 候选词：完整词 + 拆成 2 字词
   const candidates = [rawKw]
   if (rawKw.length > 2) {
     for (let i = 0; i < rawKw.length - 1; i++) {
@@ -955,33 +961,66 @@ const scrollToKeyword = () => {
     }
   }
 
+  let firstSpan = null
+
+  // 收集所有文本节点（避免遍历时 DOM 变动影响遍历）
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+  const textNodes = []
   let node
   while ((node = walker.nextNode())) {
-    for (const kw of candidates) {
-      const idx = node.nodeValue.indexOf(kw)
-      if (idx !== -1) {
-        const range = document.createRange()
-        range.setStart(node, idx)
-        range.setEnd(node, idx + kw.length)
+    textNodes.push(node)
+  }
 
+  textNodes.forEach((textNode) => {
+    let text = textNode.nodeValue
+    let changed = false
+
+    for (const kw of candidates) {
+      if (!kw) continue
+      const lowerText = text.toLowerCase()
+      const lowerKw = kw.toLowerCase()
+      let idx = lowerText.indexOf(lowerKw)
+      if (idx === -1) continue
+
+      const frag = document.createDocumentFragment()
+      let last = 0
+      while (idx !== -1) {
+        // 前面普通文本
+        if (idx > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, idx)))
+        }
+        // 高亮匹配
+        const matchText = text.slice(idx, idx + kw.length)
         const span = document.createElement('span')
         span.className = 'keyword-highlight'
         span.style.background = '#ffe58a'
         span.style.color = '#7a5d2e'
         span.style.padding = '0 2px'
         span.style.borderRadius = '2px'
+        span.textContent = matchText
+        frag.appendChild(span)
 
-        try {
-          range.surroundContents(span)
-          hasScrolled.value = true
-          span.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        } catch (e) {
-          console.warn('highlight error', e)
-        }
-        return
+        if (!firstSpan) firstSpan = span
+        changed = true
+
+        last = idx + kw.length
+        idx = text.toLowerCase().indexOf(lowerKw, last)
       }
+
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)))
+      }
+      break // 用第一个命中的候选词即可，避免重复处理
     }
+
+    if (changed) {
+      textNode.parentNode.replaceChild(frag, textNode)
+    }
+  })
+
+  if (firstSpan) {
+    hasScrolled.value = true
+    firstSpan.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 }
 
