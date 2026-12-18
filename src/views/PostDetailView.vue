@@ -970,6 +970,7 @@ const scrollToKeyword = () => {
   while ((node = walker.nextNode())) {
     textNodes.push(node)
   }
+console.log('textNodes count=', textNodes.length)
 
   textNodes.forEach((textNode) => {
     let text = textNode.nodeValue
@@ -1000,6 +1001,7 @@ const scrollToKeyword = () => {
         span.textContent = matchText
         frag.appendChild(span)
 
+        console.log('firstSpan=', firstSpan)
         if (!firstSpan) firstSpan = span
         changed = true
 
