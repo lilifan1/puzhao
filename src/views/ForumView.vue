@@ -91,6 +91,7 @@ const subForums = ref([])
 const sortOrder = ref('desc')
 const jumpPage = ref(1)
 const pageNumbers = ref([])
+const totalPages = ref(0)
 const hasMore = ref(true)
 const parentFid = ref(null)  // ===== 新增：父版块 ID =====
 
@@ -611,16 +612,12 @@ const loadForum = async () => {
       
       hasMore.value = rawData.length >= perPage
       
-      pageNumbers.value = []
-      const start = Math.max(1, page.value - 2)
-      let end = page.value + 3
+      totalPages.value = data.total_pages || Math.ceil((data.total || 0) / perPage)
 
-      if (!hasMore.value) {
-         end = page.value
-      }
-         for (let i = start; i <= end; i++) {
-         pageNumbers.value.push(i)
-      }
+    pageNumbers.value = []
+    const start = Math.max(1, page.value - 2)
+    const end = Math.min(totalPages.value || page.value + 2, start + 5)
+    for (let i = start; i <= end; i++) pageNumbers.value.push(i)
       
       if (posts.value.length === 0 && page.value > 1) {
         page.value = 1
