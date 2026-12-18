@@ -976,77 +976,15 @@ const loadPost = async (tid) => {
       }, 300)
     })
 
-    // ===== 上下篇 =====
-    // ===== 上下篇：分页循环获取全部帖子 =====
-if (post.value && post.value.fid) {
-  const fid = post.value.fid
-  const currentTid = Number(tid)
+    // ===== 上下篇：直接用后端返回的 prev_tid / next_tid =====
+if (post.value) {
+  prevPost.value = post.value.prev_tid
+    ? { tid: post.value.prev_tid, subject: post.value.prev_subject || '' }
+    : null
 
-  let allPosts = []
-  let page = 1
-  const limit = 50
-  let hasMore = true
-  let found = false
-
-  while (hasMore && !found) {
-    try {
-      const res = await fetch(`${baseUrl}?action=thread&tid=${tid}`)
-      const listData = await listRes.json()
-
-      if (listData.code === 0 && listData.data && listData.data.length > 0) {
-        const posts = listData.data
-        allPosts = allPosts.concat(posts)
-
-        const foundInPage = posts.findIndex(p => Number(p.tid) === currentTid)
-        if (foundInPage !== -1) {
-          found = true
-          const sortedPosts = allPosts.sort((a, b) => b.dateline - a.dateline)
-          const currentIndex = sortedPosts.findIndex(p => Number(p.tid) === currentTid)
-
-          if (currentIndex !== -1) {
-            prevPost.value = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null
-
-            if (currentIndex < sortedPosts.length - 1) {
-              nextPost.value = sortedPosts[currentIndex + 1]
-            } else {
-              try {
-                const nextPageRes = await fetch(`${baseUrl}?action=list&fid=${fid}&limit=${limit}&page=${page + 1}`)
-                const nextPageData = await nextPageRes.json()
-                if (nextPageData.code === 0 && nextPageData.data && nextPageData.data.length > 0) {
-                  const nextPagePosts = nextPageData.data.sort((a, b) => b.dateline - a.dateline)
-                  nextPost.value = nextPagePosts[0] || null
-                } else {
-                  nextPost.value = null
-                }
-              } catch (e) {
-                nextPost.value = null
-              }
-            }
-          }
-          break
-        }
-
-        page++
-        if (listData.data.length < limit) {
-          hasMore = false
-        }
-      } else {
-        hasMore = false
-      }
-    } catch (e) {
-      console.error('分页获取失败:', e)
-      hasMore = false
-    }
-  }
-
-  if (!found && allPosts.length > 0) {
-    const sortedPosts = allPosts.sort((a, b) => b.dateline - a.dateline)
-    const currentIndex = sortedPosts.findIndex(p => Number(p.tid) === currentTid)
-    if (currentIndex !== -1) {
-      prevPost.value = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null
-      nextPost.value = currentIndex < sortedPosts.length - 1 ? sortedPosts[currentIndex + 1] : null
-    }
-  }
+  nextPost.value = post.value.next_tid
+    ? { tid: post.value.next_tid, subject: post.value.next_subject || '' }
+    : null
 }
 
   } catch (error) {
