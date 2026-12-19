@@ -243,9 +243,14 @@ watch(
 
 .results a {
   text-decoration: none;
-  color: #5a3f1e;
-  font-weight: 600;
-  font-size: 17px;
+  color: #1f5f99;   
+  font-weight: 700;
+  font-size: 19px;  
+  line-height: 1.5;
+}
+.results a:hover {
+  color: #0f4c81;
+  text-decoration: underline;
 }
 
 .results a:hover {
@@ -253,10 +258,10 @@ watch(
 }
 
 .snippet {
-  margin-top: 6px;
-  font-size: 14px;
-  color: #6a5535;
-  line-height: 1.6;
+  margin-top: 8px;
+  font-size: 15px;
+  color: #5a4a35;
+  line-height: 1.7;
   overflow-wrap: break-word;
 }
 
