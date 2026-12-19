@@ -222,13 +222,15 @@ const formatTime = (timestamp) => {
 }
 
 const goBack = () => {
+  // 从全文搜索来，直接返回搜索页
   if (route.query.from === 'fullsearch') {
     router.back()
     return
   }
 
+  // 从题目搜索结果来，直接返回搜索结果页
   if (route.query.from === 'search' || fromSearch.value) {
-    router.push('/?from=search')
+    router.back()
     return
   }
 

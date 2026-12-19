@@ -52,13 +52,16 @@
       <h2>📋 搜索结果（{{ totalResults }} 条，第 {{ currentPage }} / {{ totalPages }} 页）</h2>
       <ul>
         <li v-for="post in searchResults" :key="post.tid">
-          <router-link :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}`" @click="saveSearchState">
-            <span v-html="highlightKeyword(post.subject)"></span>
-          </router-link>
-          <span class="author"> - {{ post.author }}</span>
-          <span class="meta">{{ formatTime(post.dateline) }}</span>
-        </li>
-      </ul>
+  <router-link
+    :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}`"
+    @click="saveSearchScroll"
+  >
+    <span v-html="highlightKeyword(post.subject)"></span>
+  </router-link>
+  <span class="author"> - {{ post.author }}</span>
+  <span class="meta">{{ formatTime(post.dateline) }}</span>
+</li>
+</ul>
       
       <!-- 分页 -->
       <div v-if="totalPages > 1" class="pagination">
@@ -70,11 +73,20 @@
     
     <!-- 手风琴菜单 -->
     <AccordionMenu v-else />
+
+    <button
+  v-show="showBackToTop"
+  @click="scrollToTop"
+  class="back-to-top"
+  title="返回顶部"
+>
+  ↑
+</button>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AccordionMenu from '../components/AccordionMenu.vue'
 
@@ -86,6 +98,29 @@ const searchInput = ref(null)
 const currentPage = ref(1)
 const totalPages = ref(0)
 const totalResults = ref(0)
+
+const saveSearchScroll = () => {
+  sessionStorage.setItem('searchScrollY', String(window.scrollY))
+}
+
+const restoreSearchScroll = () => {
+  const savedY = sessionStorage.getItem('searchScrollY')
+  if (!savedY) return
+  setTimeout(() => {
+    window.scrollTo({ top: parseInt(savedY) || 0, behavior: 'auto' })
+    sessionStorage.removeItem('searchScrollY')
+  }, 300)
+}
+
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  showBackToTop.value = window.scrollY > 400
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 // ===== 搜索建议 =====
 const suggestions = ref([])
@@ -192,9 +227,11 @@ const doSearch = async (saveHistory = true) => {
     } else {
       searchResults.value = []
     }
-  } catch (error) {
+    } catch (error) {
     console.error('搜索失败:', error)
     searchResults.value = []
+  } finally {
+    restoreSearchScroll()
   }
 }
 
@@ -273,6 +310,8 @@ onMounted(() => {
   } else {
     restoreSearchState()
   }
+
+  window.addEventListener('scroll', handleScroll)
 })
 
 // 👇 加在这里
@@ -287,6 +326,10 @@ watch(
     doSearch(false)
   }
 )
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <style scoped>
@@ -469,12 +512,14 @@ watch(
 }
 .search-results a {
   text-decoration: none;
-  color: #5a3f1e;
-  font-weight: 600;
-  font-size: 17px;
+  color: #1f5f99;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.5;
 }
 .search-results a:hover {
-  color: #b8860b;
+  color: #0f4c81;
+  text-decoration: underline;
 }
 .search-results .author {
   color: #a07d4a;
@@ -524,6 +569,14 @@ watch(
 .pagination .page-info {
   font-size: 14px;
   color: #7a5d2e;
+}
+
+:deep(mark) {
+  background: #ffe58a;
+  color: #7a5d2e;
+  font-style: normal;
+  padding: 0 2px;
+  border-radius: 2px;
 }
 
 @media (max-width: 600px) {
