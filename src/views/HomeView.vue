@@ -53,11 +53,11 @@
       <ul>
         <li v-for="post in searchResults" :key="post.tid">
   <router-link
-    :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}`"
-    @click="saveSearchScroll"
-  >
-    <span v-html="highlightKeyword(post.subject)"></span>
-  </router-link>
+  :to="`/post/${post.tid}?from=search&keyword=${encodeURIComponent(keyword)}&page=${currentPage}`"
+  @click="saveSearchScroll"
+>
+  <span v-html="highlightKeyword(post.subject)"></span>
+</router-link>
   <span class="author"> - {{ post.author }}</span>
   <span class="meta">{{ formatTime(post.dateline) }}</span>
 </li>

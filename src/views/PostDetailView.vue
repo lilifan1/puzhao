@@ -227,8 +227,6 @@ const goBack = () => {
     router.back()
     return
   }
-
-  // 从题目搜索结果来，直接返回搜索结果页
   if (route.query.from === 'search' || fromSearch.value) {
     router.back()
     return
