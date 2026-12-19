@@ -959,12 +959,29 @@ const scrollToKeyword = () => {
   const container = document.querySelector('.content')
   if (!container) return
 
-  const candidates = [rawKw]
-  if (rawKw.length > 2) {
-    for (let i = 0; i < rawKw.length - 1; i++) {
-      candidates.push(rawKw.slice(i, i + 2))
-    }
+  const candidates = []
+
+// 1. 完整关键词
+candidates.push(rawKw)
+
+// 2. 按空格拆词（比如 “喜 字” → 喜、字）
+const parts = rawKw.split(/\s+/).filter(Boolean)
+parts.forEach(p => {
+  if (p && !candidates.includes(p)) candidates.push(p)
+})
+
+// 3. 长词拆成两字词兜底
+if (rawKw.length > 2) {
+  for (let i = 0; i < rawKw.length - 1; i++) {
+    const sub = rawKw.slice(i, i + 2)
+    if (!candidates.includes(sub)) candidates.push(sub)
   }
+}
+
+// 4. 单字再兜底
+parts.forEach(p => {
+  if (p.length === 1 && !candidates.includes(p)) candidates.push(p)
+})
 
   let firstSpan = null
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
