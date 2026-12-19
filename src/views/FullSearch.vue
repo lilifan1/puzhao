@@ -27,9 +27,10 @@
     path: `/post/${item.tid}`,
     query: { keyword: keyword, from: 'fullsearch' }
   }"
+  @click="saveScroll"
 >
-            <span v-html="item.subject"></span>
-          </router-link>
+  <span v-html="item.subject"></span>
+</router-link>
           <div class="snippet" v-html="item.message"></div>
           <span class="meta">
             {{ item.author }} · {{ formatTime(item.dateline) }}
@@ -43,11 +44,20 @@
         <button @click="goPage(page + 1)" :disabled="page >= totalPages">下一页</button>
       </div>
     </div>
+
+    <button
+      v-show="showBackToTop"
+      @click="scrollToTop"
+      class="back-to-top"
+      title="返回顶部"
+    >
+      ↑
+    </button>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
@@ -60,6 +70,19 @@ const results = ref([])
 const total = ref(0)
 const totalPages = ref(0)
 const loading = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  showBackToTop.value = window.scrollY > 400
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const saveScroll = () => {
+  sessionStorage.setItem('fullSearchScrollY', String(window.scrollY))
+}
 
 const API_BASE = 'https://www.dadaozjzhitojian.cloud/sina/ff/safe_api.php'
 
@@ -126,6 +149,18 @@ onMounted(() => {
     router.replace(`/fullsearch?q=${encodeURIComponent(savedKeyword)}`)
     doSearch()
   }
+
+  // 👇 加在这里
+  window.addEventListener('scroll', handleScroll)
+
+  // 👇 恢复滚动位置
+  const savedY = sessionStorage.getItem('fullSearchScrollY')
+  if (savedY) {
+    setTimeout(() => {
+      window.scrollTo({ top: parseInt(savedY) || 0, behavior: 'auto' })
+      sessionStorage.removeItem('fullSearchScrollY')
+    }, 500)
+  }
 })
 
 watch(
@@ -139,6 +174,9 @@ watch(
     doSearch()
   }
 )
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <style scoped>
@@ -320,5 +358,40 @@ watch(
   font-style: normal;
   padding: 0 2px;
   border-radius: 2px;
+}
+
+.back-to-top {
+  position: fixed;
+  bottom: 30px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  background: #f7e8b0;
+  color: #7a5d2e;
+  border: 1px solid #e6c88a;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(180, 130, 30, 0.2);
+  transition: all 0.3s ease;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back-to-top:hover {
+  background: #f1c40f;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+@media (max-width: 600px) {
+  .back-to-top {
+    bottom: 20px;
+    right: 15px;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
 }
 </style>

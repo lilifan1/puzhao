@@ -222,10 +222,16 @@ const formatTime = (timestamp) => {
 }
 
 const goBack = () => {
+  if (route.query.from === 'fullsearch') {
+    router.back()
+    return
+  }
+
   if (route.query.from === 'search' || fromSearch.value) {
     router.push('/?from=search')
     return
   }
+
   // 从帖子返回时带上栏目标识
   const category = sessionStorage.getItem('activeCategory') || ''
   router.push(`/?category=${encodeURIComponent(category)}`)
