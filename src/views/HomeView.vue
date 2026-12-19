@@ -514,7 +514,7 @@ onBeforeUnmount(() => {
   text-decoration: none;
   color: #1f5f99;
   font-weight: 700;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.5;
 }
 .search-results a:hover {
