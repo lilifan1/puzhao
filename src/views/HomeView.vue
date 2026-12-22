@@ -588,12 +588,8 @@ onBeforeUnmount(() => {
   .suggestions {
     padding: 10px 14px;
   }
-  .full-search-link {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
 
-  /* 👇 补这两项 */
+  /* 搜索栏手机端 */
   .search-bar {
     padding: 0 10px;
     gap: 6px;
@@ -601,6 +597,19 @@ onBeforeUnmount(() => {
   .search-input {
     min-width: 0;
     flex: 1 1 100%;
+  }
+
+  /* 两个按钮统一大小 */
+  .search-btn,
+  .full-search-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 14px;
+    height: 40px;
+    line-height: 1;
+    box-sizing: border-box;
   }
 }
 </style>
