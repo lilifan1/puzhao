@@ -18,7 +18,7 @@
 >
   📚全文
 </router-link>
-<button @click="doSearch" class="search-btn">搜索</button>
+<button @click="doSearch" class="search-btn">🔍题目</button>
   <button v-if="searchResults.length > 0 || keyword" @click="clearSearch" class="clear-btn">× 清除</button>
 </div>
     
@@ -363,38 +363,38 @@ onBeforeUnmount(() => {
   border-color: #f1c40f;
   box-shadow: 0 0 8px rgba(241, 196, 15, 0.3);
 }
-.search-btn {
-  padding: 10px 28px;
-  background: linear-gradient(145deg, #f7e8b0, #edcfa0);
-  color: #7a5d2e;
-  border: 1px solid #e6c88a;
-  border-radius: 8px;
+.search-btn,
+.full-search-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
   font-size: 16px;
   font-weight: 500;
-  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid #e6c88a;
+  text-decoration: none;
+  white-space: nowrap;
   transition: all 0.3s ease;
-}
-.search-btn:hover {
-  background: linear-gradient(145deg, #f1c40f, #d4ac0d);
-  color: #fff;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(180, 130, 30, 0.25);
+  box-sizing: border-box;
+  height: 44px;
+  line-height: 1;
 }
 
-/* ===== 全文搜索按钮 ===== */
+.search-btn {
+  background: linear-gradient(145deg, #f7e8b0, #edcfa0);
+  color: #7a5d2e;
+  cursor: pointer;
+}
+
 .full-search-link {
-  padding: 10px 18px;
   background: #e8d5a0;
   color: #7a5d2e;
-  border: 1px solid #e6c88a;
-  border-radius: 8px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  white-space: nowrap;
 }
+
+.search-btn:hover,
 .full-search-link:hover {
-  background: #d4ac0d;
+  background: linear-gradient(145deg, #f1c40f, #d4ac0d);
   color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(180, 130, 30, 0.25);
