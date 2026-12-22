@@ -1259,18 +1259,29 @@ onMounted(async () => {
   .nav-search {
     margin-left: 0;
     width: 100%;
+    align-items: center;
   }
+
+  .nav-search-input,
+  .nav-search-btn,
+  .nav-fullsearch-btn {
+    height: 40px;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
   .nav-search-input {
     flex: 1;
     min-width: 0;
+    padding: 0 10px;
   }
-  .nav-search-btn {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
+
+  .nav-search-btn,
   .nav-fullsearch-btn {
-    padding: 8px 10px;
-    font-size: 13px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
