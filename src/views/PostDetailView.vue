@@ -1212,7 +1212,7 @@ onMounted(async () => {
   font-size: 13px;
   background: #fffcf0;
   color: #4a3a25;
-  width: 180px;
+  width: 280px;
   transition: border-color 0.3s;
 }
 .nav-search-input:focus {
@@ -1262,7 +1262,7 @@ onMounted(async () => {
   }
   .nav-search-input {
     flex: 1;
-    min-width: 150px;
+    min-width: 0;
   }
   .nav-search-btn {
     padding: 8px 10px;

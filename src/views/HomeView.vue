@@ -338,14 +338,15 @@ onBeforeUnmount(() => {
   gap: 10px;
   margin: 20px auto;
   padding: 0 20px;
-  max-width: 800px;
+  max-width: 1000px;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
 }
 .search-input {
   flex: 1;
-  min-width: 180px;
+  min-width: 260px;
+  max-width: 640px;
   padding: 10px 16px;
   border: 2px solid #e6c88a;
   border-radius: 8px;
@@ -590,6 +591,16 @@ onBeforeUnmount(() => {
   .full-search-link {
     padding: 8px 12px;
     font-size: 13px;
+  }
+
+  /* 👇 补这两项 */
+  .search-bar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .search-input {
+    min-width: 0;
+    flex: 1 1 100%;
   }
 }
 </style>
