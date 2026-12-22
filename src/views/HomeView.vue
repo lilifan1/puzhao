@@ -589,7 +589,6 @@ onBeforeUnmount(() => {
     padding: 10px 14px;
   }
 
-  /* 搜索栏手机端 */
   .search-bar {
     padding: 0 10px;
     gap: 6px;
@@ -599,16 +598,17 @@ onBeforeUnmount(() => {
     flex: 1 1 100%;
   }
 
-  /* 两个按钮统一大小 */
   .search-btn,
   .full-search-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 16px;
-    font-size: 14px;
-    height: 40px;
-    line-height: 1;
+    padding: 8px 16px !important;
+    font-size: 14px !important;
+    height: 40px !important;
+    line-height: 1 !important;
+    width: 96px;          /* 👈 关键：强制相同宽度 */
+    min-width: 96px;
     box-sizing: border-box;
   }
 }
