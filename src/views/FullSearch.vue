@@ -119,6 +119,7 @@ const doSearch = async () => {
     results.value = []
   } finally {
     loading.value = false
+    restoreFullSearchScroll()
   }
 }
 
@@ -138,7 +139,25 @@ const goBack = () => {
   router.back()
 }
 
+const restoreFullSearchScroll = (tryCount = 0) => {
+  const savedY = sessionStorage.getItem('fullSearchScrollY')
+  if (!savedY) return
+
+  const y = parseInt(savedY) || 0
+  window.scrollTo({ top: y, behavior: 'auto' })
+
+  if (Math.abs(window.scrollY - y) > 10 && tryCount < 10) {
+    setTimeout(() => restoreFullSearchScroll(tryCount + 1), 200)
+  } else {
+    sessionStorage.removeItem('fullSearchScrollY')
+  }
+}
+
 onMounted(() => {
+  if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual'
+}
+
   const savedKeyword = sessionStorage.getItem('fullSearchKeyword')
   if (route.query.q) {
     keyword.value = route.query.q
@@ -150,17 +169,10 @@ onMounted(() => {
     doSearch()
   }
 
-  // 👇 加在这里
   window.addEventListener('scroll', handleScroll)
 
   // 👇 恢复滚动位置
-  const savedY = sessionStorage.getItem('fullSearchScrollY')
-  if (savedY) {
-    setTimeout(() => {
-      window.scrollTo({ top: parseInt(savedY) || 0, behavior: 'auto' })
-      sessionStorage.removeItem('fullSearchScrollY')
-    }, 500)
-  }
+  restoreFullSearchScroll()
 })
 
 watch(
